@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin Dashboard - OHSE System</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        
+        /* Mobile menu transition */
+        #mobile-menu {
+            transition: all 0.3s ease-in-out;
+            max-height: 0;
+            overflow: hidden;
+        }
+        #mobile-menu.active {
+            max-height: 400px;
+        }
+
+        .status-badge { @apply px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider; }
+        .status-open { @apply bg-amber-100 text-amber-700; }
+        .status-progress { @apply bg-blue-100 text-blue-700; }
+        .status-resolved { @apply bg-emerald-100 text-emerald-700; }
+
+        /* Module management table small adjustments */
+        .module-table td, .module-table th { padding: 0.75rem 1rem; font-size: 0.9rem; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="h-16 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <img src="icons/Logo.png" alt="OHSE Logo" class="w-8 h-8 object-contain rounded shadow-sm bg-slate-50 p-1" onerror="this.src='https://via.placeholder.com/32?text=O'">
+                    <a href="/dashboard" class="text-xl font-bold tracking-tight text-slate-900">OHSE<span class="text-indigo-600">System</span></a>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden lg:flex items-center space-x-6">
+                    <a href="/dashboard" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">User Dashboard</a>
+                    <a href="/admin-dashboard" class="text-sm font-bold text-indigo-600 border-b-2 border-indigo-600 py-5">Admin Panel</a>
+                    <a href="/training" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">Training</a>
+                    <a href="/incident-report" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">Report Incident</a>
+                    <button id="logoutBtnDesktop" class="ml-4 text-sm font-bold bg-slate-900 text-white px-4 py-2 rounded-xl hover:bg-slate-800 transition-all">Logout</button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="lg:hidden flex items-center">
+                    <button id="mobile-menu-button" class="text-slate-600 hover:text-indigo-600 focus:outline-none p-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path id="menu-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Dropdown Menu -->
+            <div id="mobile-menu" class="lg:hidden bg-white border-t border-slate-50">
+                <div class="flex flex-col space-y-4 py-6 px-2">
+                    <a href="/dashboard" class="text-sm font-medium text-slate-600">User Dashboard</a>
+                    <a href="/admin-dashboard" class="text-sm font-bold text-indigo-600">Admin Panel</a>
+                    <a href="/training" class="text-sm font-medium text-slate-600">Training</a>
+                    <a href="/incident-report" class="text-sm font-medium text-slate-600">Report Incident</a>
+                    <hr class="border-slate-100">
+                    <button id="logoutBtnMobile" class="text-sm font-bold text-red-600 text-left">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-4 py-8 flex-grow">
+        <!-- Header Section -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+            <div>
+                <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight">Admin Dashboard</h2>
+                <p class="text-slate-500 font-medium mt-1">System-wide oversight and incident management</p>
+            </div>
+            <div class="flex space-x-3">
+                <button class="bg-white border border-slate-200 text-slate-700 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-slate-50 transition-all flex items-center">
+                    <svg class="w-3 h-3 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1"/></svg>
+                    Export Reports
+                </button>
+            </div>
+        </div>
+
+        <!-- Quick Stats Grid -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <small class="text-slate-400 font-bold uppercase tracking-widest text-[9px]">Total Incidents</small>
+                <h3 id="totalIncidents" class="text-3xl font-extrabold text-slate-900 mt-1 tracking-tight">0</h3>
+                <div class="mt-2 text-[10px] text-slate-400 font-medium">System aggregate</div>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <small class="text-amber-600 font-bold uppercase tracking-widest text-[9px]">Open Cases</small>
+                <h3 id="openIncidents" class="text-3xl font-extrabold text-amber-600 mt-1 tracking-tight">0</h3>
+                <div class="mt-2 text-[10px] text-amber-500/70 font-medium">Action required</div>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <small class="text-blue-600 font-bold uppercase tracking-widest text-[9px]">In Progress</small>
+                <h3 id="inProgressIncidents" class="text-3xl font-extrabold text-blue-600 mt-1 tracking-tight">0</h3>
+                <div class="mt-2 text-[10px] text-blue-500/70 font-medium">Investigations</div>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <small class="text-emerald-600 font-bold uppercase tracking-widest text-[9px]">Resolved</small>
+                <h3 id="resolvedIncidents" class="text-3xl font-extrabold text-emerald-600 mt-1 tracking-tight">0</h3>
+                <div class="mt-2 text-[10px] text-emerald-500/70 font-medium">Closed cases</div>
+            </div>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Sidebar Analytics -->
+            <div class="lg:col-span-4 space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50">
+                        <h4 class="text-xs font-bold text-slate-900 uppercase tracking-widest">Incidents by Type</h4>
+                    </div>
+                    <div class="p-6">
+                        <ul class="space-y-4" id="incidentsByType">
+                            <li class="flex justify-between items-center text-sm">
+                                <span class="text-slate-500 font-medium italic">Synchronizing metrics...</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50">
+                        <h4 class="text-xs font-bold text-slate-900 uppercase tracking-widest">Incidents by Severity</h4>
+                    </div>
+                    <div class="p-6">
+                        <ul class="space-y-4" id="incidentsBySeverity">
+                            <li class="flex justify-between items-center text-sm">
+                                <span class="text-slate-500 font-medium italic">Synchronizing metrics...</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Data Tables -->
+            <div class="lg:col-span-8 space-y-8">
+                <!-- Incidents Table -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-white">
+                        <h4 class="text-xs font-bold text-slate-900 uppercase tracking-widest">Recent Incident Reports</h4>
+                        <a href="#" class="text-[10px] font-extrabold text-indigo-600 uppercase tracking-widest hover:underline">Full Log</a>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-50/50">
+                                <tr>
+                                    <th class="px-6 py-4 text-[9px] font-bold text-slate-400 uppercase tracking-widest">Report</th>
+                                    <th class="px-6 py-4 text-[9px] font-bold text-slate-400 uppercase tracking-widest">Type</th>
+                                    <th class="px-6 py-4 text-[9px] font-bold text-slate-400 uppercase tracking-widest">Status</th>
+                                    <th class="px-6 py-4 text-[9px] font-bold text-slate-400 uppercase tracking-widest text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="incidentsTable" class="divide-y divide-slate-100">
+                                <tr>
+                                    <td colspan="4" class="px-6 py-12 text-center text-slate-400 text-xs font-medium uppercase tracking-widest">Awaiting records...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Users Table -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-white">
+                        <h4 class="text-xs font-bold text-slate-900 uppercase tracking-widest">User Directory</h4>
+                        <button class="text-[10px] font-extrabold text-indigo-600 flex items-center hover:underline uppercase tracking-widest">
+                            <svg class="w-3 h-3 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"/></svg>
+                            Add Operator
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-50/50">
+                                <tr>
+                                    <th class="px-6 py-4 text-[9px] font-bold text-slate-400 uppercase tracking-widest">User</th>
+                                    <th class="px-6 py-4 text-[9px] font-bold text-slate-400 uppercase tracking-widest">Dept / Role</th>
+                                    <th class="px-6 py-4 text-[9px] font-bold text-slate-400 uppercase tracking-widest">Status</th>
+                                    <th class="px-6 py-4 text-[9px] font-bold text-slate-400 uppercase tracking-widest text-right">Edit</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTable" class="divide-y divide-slate-100">
+                                <tr>
+                                    <td colspan="4" class="px-6 py-12 text-center text-slate-400 text-xs font-medium uppercase tracking-widest">Awaiting directory...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Module Management -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-white">
+                        <h4 class="text-xs font-bold text-slate-900 uppercase tracking-widest">Module Management</h4>
+                        <span class="text-[10px] text-slate-400 font-medium">Admins can upload, edit, and download modules</span>
+                    </div>
+                    <div class="p-6">
+                        <div class="mb-6">
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Upload Module (.zip)</label>
+                            <div class="flex items-center gap-4">
+                                <input id="moduleZip" type="file" accept=".zip" class="text-sm">
+                                <button id="uploadModuleBtn" class="bg-indigo-600 text-white px-4 py-2 rounded-xl font-bold hover:bg-indigo-700">Upload Module</button>
+                            </div>
+                            <p class="text-[10px] text-slate-400 mt-2">Module zip must contain a manifest.json with fields: name, slug, version.</p>
+                        </div>
+
+                        <div>
+                            <h5 class="text-sm font-bold text-slate-900 mb-4">Installed Modules</h5>
+                            <div class="overflow-x-auto">
+                                <table class="w-full module-table">
+                                    <thead class="bg-slate-50/50">
+                                        <tr>
+                                            <th class="text-left text-xs text-slate-400 uppercase tracking-widest">Name</th>
+                                            <th class="text-left text-xs text-slate-400 uppercase tracking-widest">Slug</th>
+                                            <th class="text-left text-xs text-slate-400 uppercase tracking-widest">Version</th>
+                                            <th class="text-left text-xs text-slate-400 uppercase tracking-widest">Uploaded By</th>
+                                            <th class="text-right text-xs text-slate-400 uppercase tracking-widest">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="modulesTable" class="divide-y divide-slate-100">
+                                        <tr>
+                                            <td colspan="5" class="px-6 py-12 text-center text-slate-400 text-xs font-medium uppercase tracking-widest">No modules loaded</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <footer class="mt-auto py-10 text-center text-slate-400 text-[10px] font-bold uppercase tracking-widest border-t border-slate-100 bg-white">
+        <div class="container mx-auto px-4">
+            <p>OHSE System — Admin Console</p>
+        </div>
+    </footer>
+
+    <script src="/js/app.js"></script>
+
+    <!-- Inline Admin Modules JS: uses JWT stored in localStorage key 'ohse_token' -->
+    <script>
+    (function() {
+        const tokenKey = 'ohse_token';
+
+        function getAuthHeader() {
+            const token = localStorage.getItem(tokenKey);
+            return token ? { 'Authorization': 'Bearer ' + token } : {};
+        }
+
+        async function showNotification(msg, type='info') {
+            // Simple in-page notification (can be replaced by your app's notification)
+            console.log('[Admin]', type, msg);
+            alert(msg);
+        }
+
+        async function fetchModules() {
+            const headers = Object.assign({ 'Accept': 'application/json' }, getAuthHeader());
+            try {
+                const res = await fetch('/api/modules', { headers });
+                if (!res.ok) {
+                    const txt = await res.text();
+                    console.error('Failed to fetch modules', res.status, txt);
+                    showNotification('Failed to load modules (see console)', 'error');
+                    return;
+                }
+                const modules = await res.json();
+                renderModules(modules);
+            } catch (err) {
+                console.error(err);
+                showNotification('Network error while loading modules', 'error');
+            }
+        }
+
+        function renderModules(modules) {
+            const tbody = document.getElementById('modulesTable');
+            tbody.innerHTML = '';
+            if (!modules || modules.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-12 text-center text-slate-400 text-xs font-medium uppercase tracking-widest">No modules loaded</td></tr>';
+                return;
+            }
+            modules.forEach(m => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="px-6 py-4">${m.name || '-'}</td>
+                    <td class="px-6 py-4">${m.slug || '-'}</td>
+                    <td class="px-6 py-4">${m.version || '-'}</td>
+                    <td class="px-6 py-4">${m.uploaded_by || '-'}</td>
+                    <td class="px-6 py-4 text-right">
+                        <button class="mr-2 px-3 py-1 bg-white border rounded-md text-xs" data-action="edit" data-id="${m.id}">Edit</button>
+                        <button class="mr-2 px-3 py-1 bg-white border rounded-md text-xs" data-action="download" data-id="${m.id}">Download</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function handleUpload() {
+            const input = document.getElementById('moduleZip');
+            if (!input || !input.files || input.files.length === 0) {
+                showNotification('Select a .zip module before uploading', 'warning');
+                return;
+            }
+            const file = input.files[0];
+            if (!file.name.toLowerCase().endsWith('.zip')) {
+                showNotification('Only .zip files are allowed', 'warning');
+                return;
+            }
+            const fd = new FormData();
+            fd.append('file', file);
+
+            const headers = getAuthHeader();
+            try {
+                const res = await fetch('/api/modules/upload', {
+                    method: 'POST',
+                    headers,
+                    body: fd
+                });
+                if (!res.ok) {
+                    const json = await res.json().catch(()=>null);
+                    console.error('Upload failed', res.status, json || await res.text());
+                    showNotification('Module upload failed: ' + (json?.detail || res.statusText), 'error');
+                    return;
+                }
+                const payload = await res.json();
+                showNotification('Module uploaded: ' + (payload.name || payload.slug), 'success');
+                document.getElementById('moduleZip').value = '';
+                fetchModules();
+            } catch (err) {
+                console.error(err);
+                showNotification('Network or server error during upload', 'error');
+            }
+        }
+
+        // Edit module: simple prompt-based editing for name/version/description
+        async function handleEdit(moduleId) {
+            const headers = Object.assign({ 'Content-Type': 'application/json' }, getAuthHeader());
+            try {
+                // GET current
+                const r1 = await fetch('/api/modules/' + moduleId, { headers: Object.assign({ 'Accept': 'application/json' }, getAuthHeader()) });
+                if (!r1.ok) { showNotification('Failed to fetch module data', 'error'); return; }
+                const mod = await r1.json();
+
+                const newName = prompt('Module name:', mod.name) || mod.name;
+                const newVersion = prompt('Module version:', mod.version || '') || mod.version;
+                const newDesc = prompt('Module description:', mod.description || '') || mod.description;
+
+                const payload = { name: newName, version: newVersion, description: newDesc };
+                const r2 = await fetch('/api/modules/' + moduleId, { method: 'PATCH', headers, body: JSON.stringify(payload) });
+                if (!r2.ok) {
+                    const txt = await r2.text();
+                    console.error('Edit failed', r2.status, txt);
+                    showNotification('Failed to update module', 'error');
+                    return;
+                }
+                const updated = await r2.json();
+                showNotification('Module updated', 'success');
+                fetchModules();
+            } catch (err) {
+                console.error(err);
+                showNotification('Network error during update', 'error');
+            }
+        }
+
+        // Download module (server creates a temporary zip) — use fetch and blob to attach Authorization
+        async function handleDownload(moduleId) {
+            const headers = getAuthHeader();
+            try {
+                const res = await fetch('/api/modules/' + moduleId + '/download', { headers });
+                if (!res.ok) {
+                    const txt = await res.text();
+                    console.error('Download failed', res.status, txt);
+                    showNotification('Failed to download module', 'error');
+                    return;
+                }
+                const blob = await res.blob();
+                const fileName = res.headers.get('content-disposition')?.split('filename=')[1] || ('module_' + moduleId + '.zip');
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName.replace(/["']/g,'');
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                window.URL.revokeObjectURL(url);
+            } catch (err) {
+                console.error(err);
+                showNotification('Network error during download', 'error');
+            }
+        }
+
+        // Event delegation for modules table actions
+        document.addEventListener('click', function(e) {
+            const actionBtn = e.target.closest('button[data-action]');
+            if (!actionBtn) return;
+            const action = actionBtn.getAttribute('data-action');
+            const id = actionBtn.getAttribute('data-id');
+            if (action === 'edit') handleEdit(id);
+            if (action === 'download') handleDownload(id);
+        });
+
+        // Attach upload handler
+        document.getElementById('uploadModuleBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            handleUpload();
+        });
+
+        // Mobile menu toggle (keep same behavior as other pages)
+        const menuBtn = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIcon = document.getElementById('menu-icon');
+        menuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('active');
+            if (mobileMenu.classList.contains('active')) {
+                menuIcon.setAttribute('d', 'M6 18L18 6M6 6l12 12');
+            } else {
+                menuIcon.setAttribute('d', 'M4 6h16M4 12h16M4 18h16');
+            }
+        });
+
+        // Initialize fetch on load
+        window.addEventListener('load', () => {
+            fetchModules();
+        });
+
+    })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>OHSE Admin Console</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="bg-white shadow-sm border-b">
+    <div class="container mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <img src="icons/Logo.png" alt="OHSE" class="w-10 h-10 rounded bg-white p-1 shadow-sm" onerror="this.src='https://via.placeholder.com/40?text=O'">
+        <div>
+          <div class="text-xl font-bold">OHSE<span class="text-indigo-600">System</span></div>
+          <div class="text-xs text-slate-400">Admin Console</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <button id="btnRefresh" class="px-3 py-2 bg-slate-100 rounded">Refresh</button>
+        <button id="btnLogout" class="px-3 py-2 bg-red-600 text-white rounded">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container mx-auto px-4 py-8 flex gap-8 flex-1">
+    <!-- Sidebar -->
+    <aside class="w-72 hidden lg:block">
+      <nav class="space-y-2">
+        <button class="admin-nav w-full text-left px-4 py-3 rounded hover:bg-white/60 bg-white border" data-target="dashboard">Dashboard</button>
+        <button class="admin-nav w-full text-left px-4 py-3 rounded hover:bg-white/60" data-target="modules">Modules</button>
+        <button class="admin-nav w-full text-left px-4 py-3 rounded hover:bg-white/60" data-target="users">Users</button>
+        <button class="admin-nav w-full text-left px-4 py-3 rounded hover:bg-white/60" data-target="incidents">Incidents</button>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <section class="flex-1">
+      <!-- Dashboard Panel -->
+      <div id="panel-dashboard" class="panel bg-white p-6 rounded-xl shadow-sm">
+        <div class="flex items-start justify-between">
+          <h2 class="text-2xl font-extrabold">Overview</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
+          <div class="p-4 bg-slate-50 rounded-lg border">
+            <div class="text-xs text-slate-500 uppercase font-bold">Total Incidents</div>
+            <div id="statTotalIncidents" class="text-2xl font-bold mt-2">—</div>
+          </div>
+          <div class="p-4 bg-slate-50 rounded-lg border">
+            <div class="text-xs text-amber-600 uppercase font-bold">Open</div>
+            <div id="statOpen" class="text-2xl font-bold mt-2 text-amber-600">—</div>
+          </div>
+          <div class="p-4 bg-slate-50 rounded-lg border">
+            <div class="text-xs text-blue-600 uppercase font-bold">In Progress</div>
+            <div id="statProgress" class="text-2xl font-bold mt-2 text-blue-600">—</div>
+          </div>
+          <div class="p-4 bg-slate-50 rounded-lg border">
+            <div class="text-xs text-emerald-600 uppercase font-bold">Resolved</div>
+            <div id="statResolved" class="text-2xl font-bold mt-2 text-emerald-600">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modules Panel -->
+      <div id="panel-modules" class="panel hidden bg-white p-6 rounded-xl shadow-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-bold">Module Management</h2>
+          <div class="text-sm text-slate-500">Upload .zip modules with manifest.json</div>
+        </div>
+
+        <div class="mt-4">
+          <label class="block text-xs font-semibold text-slate-600 mb-2">Upload Module (.zip)</label>
+          <div class="flex items-center gap-3">
+            <input id="moduleFile" type="file" accept=".zip" class="">
+            <button id="uploadModuleBtn" class="px-4 py-2 bg-indigo-600 text-white rounded">Upload</button>
+          </div>
+          <div class="text-xs text-slate-400 mt-2">manifest.json must contain: name, slug, version</div>
+        </div>
+
+        <div class="mt-6 overflow-x-auto">
+          <table class="w-full text-left table-auto">
+            <thead class="bg-slate-50">
+              <tr>
+                <th class="px-3 py-2 text-xs text-slate-400">Name</th>
+                <th class="px-3 py-2 text-xs text-slate-400">Slug</th>
+                <th class="px-3 py-2 text-xs text-slate-400">Version</th>
+                <th class="px-3 py-2 text-xs text-slate-400">Uploaded By</th>
+                <th class="px-3 py-2 text-xs text-slate-400 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="modulesTable" class="divide-y">
+              <tr><td colspan="5" class="px-3 py-8 text-center text-slate-400">No modules</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Users Panel -->
+      <div id="panel-users" class="panel hidden bg-white p-6 rounded-xl shadow-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-bold">Users</h2>
+          <div class="text-sm text-slate-500">Manage user roles and activation</div>
+        </div>
+
+        <div class="mt-6 overflow-x-auto">
+          <table class="w-full text-left table-auto">
+            <thead class="bg-slate-50">
+              <tr>
+                <th class="px-3 py-2 text-xs text-slate-400">Email</th>
+                <th class="px-3 py-2 text-xs text-slate-400">Full name</th>
+                <th class="px-3 py-2 text-xs text-slate-400">Role</th>
+                <th class="px-3 py-2 text-xs text-slate-400 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersTable" class="divide-y">
+              <tr><td colspan="4" class="px-3 py-8 text-center text-slate-400">No users loaded</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Incidents Panel -->
+      <div id="panel-incidents" class="panel hidden bg-white p-6 rounded-xl shadow-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-bold">Incidents</h2>
+          <div class="text-sm text-slate-500">Review and manage incident reports</div>
+        </div>
+
+        <div class="mt-6 overflow-x-auto">
+          <table class="w-full text-left table-auto">
+            <thead class="bg-slate-50">
+              <tr>
+                <th class="px-3 py-2 text-xs text-slate-400">Report</th>
+                <th class="px-3 py-2 text-xs text-slate-400">Type</th>
+                <th class="px-3 py-2 text-xs text-slate-400">Status</th>
+                <th class="px-3 py-2 text-xs text-slate-400 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="incidentsTable" class="divide-y">
+              <tr><td colspan="4" class="px-3 py-8 text-center text-slate-400">No incidents</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Simple incident modal -->
+  <div id="incidentModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl w-full max-w-2xl p-6 shadow-lg">
+      <div class="flex justify-between items-start">
+        <h3 id="incidentModalTitle" class="text-lg font-bold">Incident</h3>
+        <button id="incidentModalClose" class="text-slate-500">Close</button>
+      </div>
+      <div id="incidentModalBody" class="mt-4 text-sm text-slate-700"></div>
+    </div>
+  </div>
+
+  <script src="js/admin-app.js"></script>
+</body>
+</html>

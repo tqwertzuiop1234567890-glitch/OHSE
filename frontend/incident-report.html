@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Incident - OHSE System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        
+        /* Mobile menu transition */
+        #mobile-menu {
+            transition: all 0.3s ease-in-out;
+            max-height: 0;
+            overflow: hidden;
+        }
+        #mobile-menu.active {
+            max-height: 400px;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen text-slate-800">
+
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="h-16 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <img src="icons/Logo.png" alt="OHSE Logo" class="w-8 h-8 object-contain rounded shadow-sm bg-slate-50 p-1" onerror="this.src='https://via.placeholder.com/32?text=O'">
+                    <a href="/dashboard" class="text-xl font-bold tracking-tight text-slate-900">OHSE<span class="text-indigo-600">System</span></a>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="/dashboard" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">Dashboard</a>
+                    <a href="/training" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">Training</a>
+                    <a href="/incident-report" class="text-sm font-bold text-indigo-600 border-b-2 border-indigo-600 py-5">Report Incident</a>
+                    <button id="logoutBtnDesktop" class="ml-4 text-sm font-bold bg-slate-900 text-white px-4 py-2 rounded-xl hover:bg-slate-800 transition-all">Logout</button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-button" class="text-slate-600 hover:text-indigo-600 focus:outline-none p-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path id="menu-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Dropdown Menu -->
+            <div id="mobile-menu" class="md:hidden bg-white border-t border-slate-50">
+                <div class="flex flex-col space-y-4 py-6 px-2">
+                    <a href="/dashboard" class="text-sm font-medium text-slate-600">Dashboard</a>
+                    <a href="/training" class="text-sm font-medium text-slate-600">Training</a>
+                    <a href="/incident-report" class="text-sm font-bold text-indigo-600">Report Incident</a>
+                    <hr class="border-slate-100">
+                    <button id="logoutBtnMobile" class="text-sm font-bold text-red-600 text-left">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-4 py-10 flex-grow">
+        <div class="max-w-3xl mx-auto">
+            <!-- Header Section -->
+            <div class="mb-8">
+                <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight">Report Safety Issue</h2>
+                <p class="text-slate-500 mt-2 font-medium">Submit details for incidents, hazards, or near misses. Your report helps keep our workplace safe.</p>
+            </div>
+
+            <!-- Form Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-indigo-50/50 px-6 py-4 border-b border-slate-100">
+                    <p class="text-[10px] font-bold text-indigo-600 uppercase tracking-widest">New Report Entry</p>
+                </div>
+                
+                <form id="incidentForm" class="p-6 md:p-8 space-y-6">
+                    <!-- Title & Type Row -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="title" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Report Title</label>
+                            <input type="text" id="title" placeholder="e.g., Oil spill in Aisle 4" 
+                                   class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all" required>
+                        </div>
+                        <div>
+                            <label for="type" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Report Type</label>
+                            <select id="type" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all" required>
+                                <option value="">Select category...</option>
+                                <option value="incident">⚠️ Incident (Accident)</option>
+                                <option value="hazard">🔍 Hazard (Risk)</option>
+                                <option value="near_miss">⚡ Near Miss</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div>
+                        <label for="description" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Detailed Description</label>
+                        <textarea id="description" rows="4" placeholder="Describe what happened, who was involved, and any immediate actions taken." 
+                                  class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all" required></textarea>
+                    </div>
+
+                    <!-- Severity & Location Row -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="severity" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Initial Severity</label>
+                            <select id="severity" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all font-bold text-red-600">
+                                <option value="low" class="text-slate-900 font-normal">Low - Minor</option>
+                                <option value="medium" class="text-slate-900 font-normal" selected>Medium - Attention required</option>
+                                <option value="high" class="text-red-600 font-bold">High - Immediate danger</option>
+                                <option value="critical" class="text-red-700 font-bold">Critical - Emergency</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="location" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Location/Site</label>
+                            <input type="text" id="location" placeholder="e.g., Warehouse B, Section 2" 
+                                   class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+                        </div>
+                    </div>
+
+                    <!-- GPS Coordinates Section -->
+                    <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
+                            <span class="text-xs font-bold text-slate-900 uppercase tracking-tight">GPS Location Data</span>
+                            <button type="button" onclick="getLocation()" class="text-[10px] font-bold text-indigo-600 flex items-center hover:bg-white px-3 py-1.5 rounded-lg border border-slate-200 transition-all uppercase tracking-widest">
+                                <svg class="w-3 h-3 mr-1.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"></path></svg>
+                                Capture GPS
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <input type="number" step="any" id="latitude" placeholder="Latitude" class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <input type="number" step="any" id="longitude" placeholder="Longitude" class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- File Upload -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Evidence Attachment</label>
+                        <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-slate-200 border-dashed rounded-2xl hover:border-indigo-400 transition-colors bg-slate-50/50">
+                            <div class="space-y-1 text-center">
+                                <svg class="mx-auto h-10 w-10 text-slate-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                                    <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                                <div class="flex text-sm text-slate-600 justify-center">
+                                    <label for="image" class="relative cursor-pointer bg-white rounded-md font-bold text-indigo-600 hover:text-indigo-500">
+                                        <span>Upload photo</span>
+                                        <input id="image" type="file" class="sr-only" accept="image/*">
+                                    </label>
+                                    <p class="pl-1">or drag and drop</p>
+                                </div>
+                                <p class="text-[10px] text-slate-400 font-medium">PNG, JPG up to 10MB</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex items-center justify-end pt-8 border-t border-slate-100">
+                        <a href="/dashboard" class="text-xs font-bold text-slate-400 px-6 py-3 mr-4 hover:text-slate-600 uppercase tracking-widest">Discard</a>
+                        <button type="submit" class="bg-indigo-600 text-white px-8 py-3.5 rounded-xl font-bold hover:bg-indigo-700 shadow-lg shadow-indigo-100 transform active:scale-[0.98] transition-all">
+                            Submit Report
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-10 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">OHSE Enterprise System</p>
+            <div class="flex justify-center space-x-6 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                <a href="#" class="hover:text-indigo-600 transition-colors">Safety Portal</a>
+                <a href="#" class="hover:text-indigo-600 transition-colors">Contact Support</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Toggle Mobile Menu Logic
+        const menuBtn = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIcon = document.getElementById('menu-icon');
+
+        menuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('active');
+            if (mobileMenu.classList.contains('active')) {
+                menuIcon.setAttribute('d', 'M6 18L18 6M6 6l12 12');
+            } else {
+                menuIcon.setAttribute('d', 'M4 6h16M4 12h16M4 18h16');
+            }
+        });
+
+        // Geolocation helper
+        function getLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition((position) => {
+                    document.getElementById('latitude').value = position.coords.latitude;
+                    document.getElementById('longitude').value = position.coords.longitude;
+                }, (error) => {
+                    console.error("Error getting location: ", error);
+                });
+            }
+        }
+
+        // Form submission prevention for demo
+        document.getElementById('incidentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            console.log('Report Submitted');
+        });
+    </script>
+</body>
+</html>
+
+									

@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Dashboard - OHSE System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .stat-card-glow { transition: all 0.3s ease; }
+        .stat-card-glow:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        
+        /* Mobile menu transition */
+        #mobile-menu {
+            transition: all 0.3s ease-in-out;
+            max-height: 0;
+            overflow: hidden;
+        }
+        #mobile-menu.active {
+            max-height: 300px;
+        }
+
+        /* AI Gradient & Animations */
+        .ai-gradient {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+        }
+        @keyframes pulse-soft {
+            0%, 100% { transform: translateY(0); box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.4); }
+            50% { transform: translateY(-10px); box-shadow: 0 20px 35px -5px rgba(99, 102, 241, 0.6); }
+        }
+        .animate-ai-float { animation: pulse-soft 4s infinite ease-in-out; }
+
+        #chatMessages::-webkit-scrollbar { width: 4px; }
+        #chatMessages::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen text-slate-800">
+
+    <!-- Navigation Header -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="h-16 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <img src="icons/Logo.png" alt="OHSE Logo" class="w-8 h-8 object-contain rounded shadow-sm bg-slate-50 p-1" onerror="this.src='https://via.placeholder.com/32?text=O'">
+                    <a href="/dashboard" class="text-xl font-bold tracking-tight text-slate-900">OHSE<span class="text-indigo-600">System</span></a>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="/dashboard" class="text-sm font-bold text-indigo-600 border-b-2 border-indigo-600 py-5">Dashboard</a>
+                    <a href="/training" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">Training</a>
+                    <a href="/incident-report" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">Report Incident</a>
+                    <button id="logoutBtnDesktop" class="ml-4 text-sm font-bold bg-slate-900 text-white px-4 py-2 rounded-xl hover:bg-slate-800 transition-all">Logout</button>
+                </div>
+
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-button" class="text-slate-600 hover:text-indigo-600 focus:outline-none p-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path id="menu-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div id="mobile-menu" class="md:hidden bg-white border-t border-slate-50">
+                <div class="flex flex-col space-y-4 py-6 px-2">
+                    <a href="/dashboard" class="text-sm font-bold text-indigo-600">Dashboard</a>
+                    <a href="/training" class="text-sm font-medium text-slate-600 hover:text-indigo-600">Training</a>
+                    <a href="/incident-report" class="text-sm font-medium text-slate-600 hover:text-indigo-600">Report Incident</a>
+                    <hr class="border-slate-100">
+                    <button id="logoutBtnMobile" class="text-sm font-bold text-red-600 text-left">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-4 py-10 flex-grow">
+        <!-- Header with AI Button -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
+            <div>
+                <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight">Dashboard Overview</h2>
+                <p class="text-slate-500 font-medium mt-1">Welcome back. Here is your current safety and training status.</p>
+            </div>
+            <button id="generateInsightsBtn" class="ai-gradient text-white px-6 py-3 rounded-2xl text-sm font-bold shadow-lg shadow-indigo-200 hover:scale-105 transition-all flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                Generate Safety Insights
+            </button>
+        </div>
+
+        <!-- AI Insights Box -->
+        <div id="aiInsightsBox" class="hidden mb-10 bg-white border border-indigo-100 rounded-3xl p-8 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4">
+                <button onclick="document.getElementById('aiInsightsBox').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="flex items-start gap-4">
+                <div class="bg-indigo-100 p-3 rounded-2xl">
+                    <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                </div>
+                <div class="flex-grow">
+                    <h4 class="text-lg font-bold text-slate-900 mb-2">Gemini Safety Analysis</h4>
+                    <div id="aiContent" class="text-slate-600 text-sm leading-relaxed whitespace-pre-wrap">
+                        <!-- AI content injected here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 stat-card-glow">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Total Incidents</p>
+                <h3 class="text-4xl font-extrabold text-slate-900" id="totalIncidents">0</h3>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-red-500 stat-card-glow">
+                <p class="text-[10px] font-bold text-red-500 uppercase tracking-widest mb-1">Open Cases</p>
+                <h3 class="text-4xl font-extrabold text-slate-900" id="openIncidents">0</h3>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-amber-500 stat-card-glow">
+                <p class="text-[10px] font-bold text-amber-500 uppercase tracking-widest mb-1">In Progress</p>
+                <h3 class="text-4xl font-extrabold text-slate-900" id="inProgressIncidents">0</h3>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-emerald-500 stat-card-glow">
+                <p class="text-[10px] font-bold text-emerald-500 uppercase tracking-widest mb-1">Resolved</p>
+                <h3 class="text-4xl font-extrabold text-slate-900" id="resolvedIncidents">0</h3>
+            </div>
+        </section>
+
+        <!-- Summary Sections -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
+                <h5 class="text-sm font-bold mb-6 text-slate-900 flex items-center uppercase tracking-tight">
+                    <span class="w-1.5 h-4 bg-indigo-600 rounded-full mr-3"></span>
+                    Incidents by Type
+                </h5>
+                <ul id="incidentsByType" class="space-y-4">
+                    <li class="text-sm text-slate-400 italic text-center py-2">No data recorded</li>
+                </ul>
+            </div>
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
+                <h5 class="text-sm font-bold mb-6 text-slate-900 flex items-center uppercase tracking-tight">
+                    <span class="w-1.5 h-4 bg-orange-500 rounded-full mr-3"></span>
+                    Incidents by Severity
+                </h5>
+                <ul id="incidentsBySeverity" class="space-y-4">
+                    <li class="text-sm text-slate-400 italic text-center py-2">No data recorded</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Recent Incidents Table -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-10">
+            <div class="px-8 py-5 border-b border-slate-100 flex justify-between items-center">
+                <h4 class="text-sm font-bold text-slate-900">Recent Incident History</h4>
+                <a href="/incidents" class="text-xs font-bold text-indigo-600 hover:text-indigo-700">Full Registry →</a>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-slate-50/50 text-slate-400 text-[10px] uppercase font-bold tracking-widest">
+                        <tr>
+                            <th class="px-8 py-4">Title</th>
+                            <th class="px-8 py-4">Type</th>
+                            <th class="px-8 py-4">Status</th>
+                            <th class="px-8 py-4 text-right">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentIncidents" class="text-sm divide-y divide-slate-50 text-slate-600">
+                        <tr>
+                            <td colspan="4" class="px-8 py-10 text-center text-slate-400 italic">No recent incidents found.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Training Progress Table -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-8 py-5 border-b border-slate-100 flex justify-between items-center">
+                <h4 class="text-sm font-bold text-slate-900">Training Progress</h4>
+                <a href="/training" class="text-xs font-bold text-indigo-600 hover:text-indigo-700">Course Catalog →</a>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-slate-50/50 text-slate-400 text-[10px] uppercase font-bold tracking-widest">
+                        <tr>
+                            <th class="px-8 py-4">Course Name</th>
+                            <th class="px-8 py-4">Status</th>
+                            <th class="px-8 py-4 text-right">Last Activity</th>
+                        </tr>
+                    </thead>
+                    <tbody id="trainingProgress" class="text-sm divide-y divide-slate-50 text-slate-600">
+                        <tr>
+                            <td colspan="3" class="px-8 py-10 text-center text-slate-400 italic">No training data available.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Floating AI Helmet Assistant -->
+    <div class="fixed bottom-6 right-6 z-[100] flex flex-col items-end">
+        <div id="aiChatWindow" class="hidden w-80 md:w-96 bg-white border border-slate-200 rounded-3xl shadow-2xl flex flex-col overflow-hidden mb-4">
+            <div class="ai-gradient p-5 text-white flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="bg-white/20 p-2 rounded-xl">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="white"><path d="M4 12C4 7.58172 7.58172 4 12 4C16.4183 4 20 7.58172 20 12V14C20 15.1046 19.1046 16 18 16H6C4.89543 16 4 15.1046 4 14V12Z"/></svg>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold">Safety Assistant</p>
+                        <p class="text-[10px] opacity-80">AI-Powered Compliance</p>
+                    </div>
+                </div>
+                <button id="closeChatBtn" class="hover:bg-white/20 p-1.5 rounded-lg transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div id="chatMessages" class="h-80 overflow-y-auto p-5 space-y-4 bg-slate-50/50 text-slate-600">
+                <div class="bg-white p-4 rounded-2xl rounded-tl-none border border-slate-100 text-sm shadow-sm">
+                    Hello! I'm your OHSE Safety Assistant. You can ask me about incident records, training requirements, or safety protocols.
+                </div>
+            </div>
+            <div class="p-4 border-t border-slate-100 bg-white">
+                <div class="flex gap-2">
+                    <input type="text" id="chatInput" placeholder="Type your safety question..." class="flex-grow text-sm border border-slate-200 rounded-2xl px-5 py-3 focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+                    <button id="sendChatBtn" class="bg-indigo-600 text-white p-3 rounded-2xl hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-100">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <button id="aiChatBtn" class="w-16 h-16 ai-gradient text-white rounded-full shadow-2xl flex items-center justify-center hover:scale-110 transition-transform animate-ai-float group relative">
+            <svg class="w-10 h-10 drop-shadow-md transition-transform group-hover:rotate-6" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M4 12C4 7.58172 7.58172 4 12 4C16.4183 4 20 7.58172 20 12V14C20 15.1046 19.1046 16 18 16H6C4.89543 16 4 15.1046 4 14V12Z" fill="white"/>
+                <path d="M12 4V2M12 4C7.58172 4 4 7.58172 4 12M12 4C16.4183 4 20 7.58172 20 12" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M2 14H22" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="8" cy="11" r="1" fill="#6366f1"/>
+                <circle cx="16" cy="11" r="1" fill="#6366f1"/>
+            </svg>
+            <span class="absolute -top-1 -right-1 w-5 h-5 bg-emerald-500 border-4 border-white rounded-full"></span>
+        </button>
+    </div>
+
+    <footer class="bg-white border-t border-slate-200 py-10 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">OHSE Enterprise System</p>
+            <div class="flex justify-center space-x-6 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                <a href="#" class="hover:text-indigo-600 transition-colors">Privacy</a>
+                <a href="#" class="hover:text-indigo-600 transition-colors">Compliance</a>
+                <a href="#" class="hover:text-indigo-600 transition-colors">Support</a>
+            </div>
+        </div>
+    </footer>
+    <script src="js/app.js"></script> 
+
+    <script>
+    // ========================================================
+    // Standalone AI Assistant + Dashboard Interactions
+    // For OHSE System on Render (separate frontend + backend)
+    // ========================================================
+
+    // CONFIG: Update only if your backend subdomain changes
+    const url = 'https://ohse-backend-api-ffmg.onrender.com/api/assistant/generate';
+    // Helper: Call Gemini via server proxy with timeout & error handling
+    async function fetchGemini(userQuery, systemPrompt = null, model = null) {
+        const controller = new AbortController();
+        const timeoutMs = 600000; // 20 seconds
+        const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    prompt: userQuery,
+                    system_prompt: systemPrompt || '',
+                    model: model || undefined
+                }),
+                signal: controller.signal
+            });
+
+            clearTimeout(timeoutId);
+
+            if (!response.ok) {
+                let errMsg = `AI assistant error: ${response.status}`;
+                try {
+                    const body = await response.json();
+                    errMsg = body.detail || body.error || body.message || errMsg;
+                } catch {
+                    errMsg = await response.text() || errMsg;
+                }
+                throw new Error(errMsg);
+            }
+
+            const data = await response.json();
+            return data.text || (data.raw ? JSON.stringify(data.raw) : 'No response generated.');
+        } catch (err) {
+            clearTimeout(timeoutId);
+            if (err.name === 'AbortError') {
+                throw new Error('Request timed out. Please try again.');
+            }
+            throw err;
+        }
+    }
+
+    // ========================================================
+    // DOM Loaded — Initialize all dashboard interactions
+    // ========================================================
+    document.addEventListener('DOMContentLoaded', () => {
+        // Elements
+        const generateBtn = document.getElementById('generateInsightsBtn');
+        const aiInsightsBox = document.getElementById('aiInsightsBox');
+        const aiContent = document.getElementById('aiContent');
+
+        const chatInput = document.getElementById('chatInput');
+        const chatMessages = document.getElementById('chatMessages');
+        const sendChatBtn = document.getElementById('sendChatBtn');
+
+        const aiChatBtn = document.getElementById('aiChatBtn');
+        const aiChatWindow = document.getElementById('aiChatWindow');
+        const closeChatBtn = document.getElementById('closeChatBtn');
+
+        const menuBtn = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIcon = document.getElementById('menu-icon');
+
+        // Helper: Append message to chat
+        function appendChatMessage({ text, from = 'bot', classes = '' }) {
+            const div = document.createElement('div');
+            div.className = from === 'user'
+                ? 'bg-indigo-600 text-white p-4 rounded-2xl rounded-tr-none text-sm ml-8 shadow-sm max-w-md ' + classes
+                : 'bg-white p-4 rounded-2xl rounded-tl-none border border-slate-100 text-sm shadow-sm max-w-md ' + classes
+            div.innerText = text;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return div;
+        }
+
+        // ========================================================
+        // Safety Insights Generator
+        // ========================================================
+        if (generateBtn && aiInsightsBox && aiContent) {
+            generateBtn.addEventListener('click', async () => {
+                aiInsightsBox.classList.remove('hidden');
+                aiContent.innerHTML = '<p class="animate-pulse italic text-slate-500">Analyzing safety data...</p>';
+
+                const stats = {
+                    total: document.getElementById('totalIncidents')?.innerText || '0',
+                    open: document.getElementById('openIncidents')?.innerText || '0',
+                    inProgress: document.getElementById('inProgressIncidents')?.innerText || '0',
+                    resolved: document.getElementById('resolvedIncidents')?.innerText || '0'
+                };
+
+                const prompt = `Dashboard stats: Total incidents: ${stats.total}, Open: ${stats.open}, In Progress: ${stats.inProgress}, Resolved: ${stats.resolved}.`;
+                const systemPrompt = "You are a professional Safety Officer. Analyze the provided dashboard stats and return exactly 3 concise bullet points of actionable safety recommendations. RETURN ONLY PLAIN TEXT. No markdown, bold, or headers.";
+
+                try {
+                    const response = await fetchGemini(prompt, systemPrompt);
+                    aiContent.innerText = response.trim();
+                } catch (e) {
+                    console.error('Insights generation failed:', e);
+                    aiContent.innerText = "Error generating insights. Please try again later.";
+                }
+            });
+        }
+
+        // ========================================================
+        // Chat Assistant Logic
+        // ========================================================
+        async function handleChat() {
+            const msg = chatInput?.value.trim();
+            if (!msg) return;
+
+            appendChatMessage({ text: msg, from: 'user' });
+            chatInput.value = '';
+
+            const typingDiv = appendChatMessage({
+                text: "Assistant is typing...",
+                from: 'bot',
+                classes: 'text-slate-400 italic'
+            });
+
+            const systemPrompt = "You are a professional OHSE Safety Assistant. Help the user with workplace safety questions based on OSHA and international standards. RETURN ONLY PLAIN TEXT. DO NOT USE MARKDOWN OR SPECIAL FORMATTING.";
+
+            try {
+                const reply = await fetchGemini(msg, systemPrompt);
+                typingDiv.className = 'bg-white p-4 rounded-2xl rounded-tl-none border border-slate-100 text-sm text-slate-600 shadow-sm whitespace-pre-wrap max-w-md';
+                typingDiv.innerText = reply.trim();
+            } catch (e) {
+                console.error('Chat error:', e);
+                typingDiv.className = 'bg-white p-4 rounded-2xl rounded-tl-none border border-slate-100 text-sm text-red-500 italic shadow-sm';
+                typingDiv.innerText = "Sorry, I'm having trouble connecting right now.";
+            }
+        }
+
+        if (sendChatBtn) sendChatBtn.addEventListener('click', handleChat);
+        if (chatInput) {
+            chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleChat();
+                }
+            });
+        }
+
+        // ========================================================
+        // UI Toggles: Chat Window & Mobile Menu
+        // ========================================================
+        if (aiChatBtn && aiChatWindow) {
+            aiChatBtn.addEventListener('click', () => aiChatWindow.classList.toggle('hidden'));
+        }
+        if (closeChatBtn && aiChatWindow) {
+            closeChatBtn.addEventListener('click', () => aiChatWindow.classList.add('hidden'));
+        }
+
+        if (menuBtn && mobileMenu && menuIcon) {
+            menuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('active');
+                const isOpen = mobileMenu.classList.contains('active');
+                menuIcon.setAttribute('d', isOpen ? 'M6 18L18 6M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16');
+            });
+        }
+    });
+    </script>
+</body>
+</html>

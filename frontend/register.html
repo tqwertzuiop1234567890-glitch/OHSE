@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - OHSE System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .bg-pattern {
+            background-color: #4f46e5;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M50 50L50 0H100L100 50H50zM0 0H50L50 50H0L0 0z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-4 md:p-8">
+
+    <div class="max-w-5xl w-full bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row border border-slate-200">
+        
+        <div class="md:w-5/12 bg-pattern p-10 text-white flex flex-col justify-between">
+            <div>
+                <div class="flex items-center space-x-3 mb-10">
+                    <!-- Updated Logo Path -->
+                    <img src="icons/Logo.png" alt="OHSE Logo" class="w-10 h-10 object-contain rounded-lg shadow-lg bg-white p-1" onerror="this.src='https://via.placeholder.com/40?text=O'">
+                    <span class="text-2xl font-bold tracking-tight">OHSE<span class="text-indigo-200">System</span></span>
+                </div>
+                <h2 class="text-3xl font-extrabold leading-tight mb-4">Join our safety-first community.</h2>
+                <p class="text-indigo-100 text-lg">Create an account to access training modules, report incidents, and stay updated on workplace safety protocols.</p>
+            </div>
+            
+            <div class="mt-8">
+                <div class="flex items-center space-x-4 mb-4">
+                    <div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-indigo-200 font-bold text-xs">1</div>
+                    <p class="text-sm font-medium">Verified Safety Training</p>
+                </div>
+                <div class="flex items-center space-x-4 mb-4">
+                    <div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-indigo-200 font-bold text-xs">2</div>
+                    <p class="text-sm font-medium">Incident Tracking</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-indigo-200 font-bold text-xs">3</div>
+                    <p class="text-sm font-medium">Performance Metrics</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="md:w-7/12 p-8 md:p-12">
+            <div class="mb-8">
+                <h3 class="text-2xl font-bold text-slate-900">Create Account</h3>
+                <p class="text-slate-500">Please fill in your details to register</p>
+            </div>
+
+            <form id="registerForm" class="space-y-5">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Full Name</label>
+                        <input type="text" id="fullName" name="fullName" placeholder="John Doe" 
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Email Address</label>
+                        <input type="email" id="email" name="email" placeholder="john@company.com" 
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all" required>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Password</label>
+                        <input type="password" id="password" name="password" placeholder="••••••••" 
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Confirm Password</label>
+                        <input type="password" id="confirmPassword" name="password" placeholder="••••••••" 
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all" required>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Department</label>
+                        <select id="department" name="department" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+                            <option value="">Select Dept</option>
+                            <option value="operations">Operations</option>
+                            <option value="logistics">Logistics</option>
+                            <option value="it">IT & Systems</option>
+                            <option value="hr">Human Resources</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Position</label>
+                        <input type="text" id="position" name="position" placeholder="e.g. Safety Officer" 
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+                    </div>
+                </div>
+
+                <div class="pt-4">
+                    <button type="submit" class="w-full bg-indigo-600 text-white py-4 rounded-xl font-bold text-lg hover:bg-indigo-700 shadow-lg shadow-indigo-200 transition-all transform active:scale-[0.98]">
+                        Complete Registration
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-8 text-center">
+                <p class="text-slate-600">
+                    Already have an account? 
+                    <a href="/login" class="text-indigo-600 font-bold hover:underline">Sign in instead</a>
+                </p>
+            </div>
+        </div>
+    </div>
+    <script src="js/app.js"></script>
+</body>
+</html>
+
+    

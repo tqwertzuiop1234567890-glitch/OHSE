@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Training Modules - OHSE System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .course-card:hover { transform: translateY(-4px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05); }
+        
+        /* Mobile menu transition */
+        #mobile-menu {
+            transition: all 0.3s ease-in-out;
+            max-height: 0;
+            overflow: hidden;
+        }
+        #mobile-menu.active {
+            max-height: 400px;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen text-slate-800">
+
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="h-16 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <!-- Logo Integration -->
+                    <img src="icons/Logo.png" alt="OHSE Logo" class="w-8 h-8 object-contain rounded shadow-sm bg-slate-50 p-1" onerror="this.src='https://via.placeholder.com/32?text=O'">
+                    <a href="/dashboard" class="text-xl font-bold tracking-tight text-slate-900">OHSE<span class="text-indigo-600">System</span></a>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="/dashboard" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">Dashboard</a>
+                    <a href="/training" class="text-sm font-bold text-indigo-600 border-b-2 border-indigo-600 py-5 mt-0">Training</a>
+                    <a href="/incident-report" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">Report Incident</a>
+                    <button id="logoutBtnDesktop" class="ml-4 text-sm font-bold bg-slate-900 text-white px-4 py-2 rounded-xl hover:bg-slate-800 transition-all">Logout</button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-button" class="text-slate-600 hover:text-indigo-600 focus:outline-none p-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path id="menu-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Dropdown Menu -->
+            <div id="mobile-menu" class="md:hidden bg-white border-t border-slate-50">
+                <div class="flex flex-col space-y-4 py-6 px-2">
+                    <a href="/dashboard" class="text-sm font-medium text-slate-600">Dashboard</a>
+                    <a href="/training" class="text-sm font-bold text-indigo-600">Training</a>
+                    <a href="/incident-report" class="text-sm font-medium text-slate-600">Report Incident</a>
+                    <hr class="border-slate-100">
+                    <button id="logoutBtnMobile" class="text-sm font-bold text-red-600 text-left">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-4 py-10 flex-grow">
+        <!-- Header & Search -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
+            <div class="max-w-xl">
+                <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight">Training Modules</h2>
+                <p class="text-slate-500 mt-2 font-medium">Access mandatory safety certifications and specialized environment training to stay compliant and safe.</p>
+            </div>
+            <div class="relative w-full md:w-80">
+                <input type="text" placeholder="Search modules..." class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-indigo-500 outline-none shadow-sm transition-all">
+                <svg class="w-5 h-5 absolute left-3 top-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="flex space-x-3 mb-8 overflow-x-auto pb-4 no-scrollbar">
+            <button class="whitespace-nowrap px-6 py-2.5 bg-indigo-600 text-white rounded-xl text-xs font-bold shadow-lg shadow-indigo-100 uppercase tracking-widest transition-all">All Modules</button>
+            <button class="whitespace-nowrap px-6 py-2.5 bg-white text-slate-500 hover:text-indigo-600 border border-slate-200 rounded-xl text-xs font-bold uppercase tracking-widest transition-all">Safety</button>
+            <button class="whitespace-nowrap px-6 py-2.5 bg-white text-slate-500 hover:text-indigo-600 border border-slate-200 rounded-xl text-xs font-bold uppercase tracking-widest transition-all">Environment</button>
+            <button class="whitespace-nowrap px-6 py-2.5 bg-white text-slate-500 hover:text-indigo-600 border border-slate-200 rounded-xl text-xs font-bold uppercase tracking-widest transition-all">Compliance</button>
+        </div>
+
+        <!-- Training List Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="trainingList">
+            <!-- Loading Spinner -->
+            <div class="col-span-full py-24 flex flex-col items-center">
+                <div class="animate-spin rounded-full h-10 w-10 border-4 border-slate-100 border-t-indigo-600"></div>
+                <p class="mt-6 text-slate-400 text-xs font-bold uppercase tracking-widest">Updating Catalog...</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-10 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">OHSE Enterprise Knowledge Hub</p>
+            <div class="flex justify-center space-x-6 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                <a href="#" class="hover:text-indigo-600 transition-colors">Privacy Policy</a>
+                <a href="#" class="hover:text-indigo-600 transition-colors">Training Support</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Toggle Mobile Menu Logic
+        const menuBtn = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIcon = document.getElementById('menu-icon');
+
+        menuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('active');
+            if (mobileMenu.classList.contains('active')) {
+                menuIcon.setAttribute('d', 'M6 18L18 6M6 6l12 12');
+            } else {
+                menuIcon.setAttribute('d', 'M4 6h16M4 12h16M4 18h16');
+            }
+        });
+    </script>
+    <script src="/js/app.js"></script>
+</body>
+</html>
+
+                    

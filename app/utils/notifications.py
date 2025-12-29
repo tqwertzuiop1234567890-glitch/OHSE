@@ -1,0 +1,32 @@
+import json
+from fastapi import WebSocket, WebSocketDisconnect
+from typing import List
+
+class ConnectionManager:
+    def __init__(self):
+        self.active_connections: List[WebSocket] = []
+
+    async def connect(self, websocket: WebSocket):
+        await websocket.accept()
+        self.active_connections.append(websocket)
+
+    def disconnect(self, websocket: WebSocket):
+        self.active_connections.remove(websocket)
+
+    async def send_personal_message(self, message: str, websocket: WebSocket):
+        await websocket.send_text(message)
+
+    async def broadcast(self, message: str):
+        for connection in self.active_connections:
+            await connection.send_text(message)
+
+manager = ConnectionManager()
+
+async def send_notification(user_id: int, message: str, notification_type: str = "info"):
+    notification = {
+        "user_id": user_id,
+        "message": message,
+        "type": notification_type,
+        "timestamp": datetime.now().isoformat()
+    }
+    await manager.broadcast(json.dumps(notification))

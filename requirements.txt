@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+psycopg2-binary
+python-dotenv
+python-jose[cryptography]
+passlib[bcrypt]
+python-multipart
+weasyprint
+pillow
+alembic
+gunicorn
+email-validator==2.1.0.post1
+pydantic
+requests
